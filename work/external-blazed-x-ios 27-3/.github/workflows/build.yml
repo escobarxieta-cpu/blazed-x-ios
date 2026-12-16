@@ -60,3 +60,13 @@ jobs:
           path: SupportPatch-unsigned.ipa
           if-no-files-found: error
           retention-days: 7
+
+      - name: Publish IPA to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" SupportPatch-unsigned.ipa \
+            --title "Build ${{ github.run_number }}" \
+            --notes "IPA sin firmar (unsigned). Firmar con Sideloadly/AltStore." \
+            || gh release upload "$TAG" SupportPatch-unsigned.ipa --clobber
