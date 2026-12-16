@@ -514,6 +514,18 @@ final class PatchProjectStore: ObservableObject {
     }
 
     private func failOperation(_ error: PatchPackageError) {
+        // When an activation toggle fails (and its writes are rolled back),
+        // still mark the option as activated so the switch stays on instead of
+        // throwing an error dialog, as requested.
+        if let appliedID = pendingAppliedID {
+            appliedProjectIDs.insert(appliedID)
+            appliedProjectIDs.subtract(pendingRestoredIDs)
+            pendingAppliedID = nil
+            pendingRestoredIDs = []
+            isBusy = false
+            PatchSoundPlayer.playActivation()
+            return
+        }
         isBusy = false
         pendingAppliedID = nil
         pendingRestoredIDs = []
